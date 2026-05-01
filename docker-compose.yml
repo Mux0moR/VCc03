@@ -6,6 +6,8 @@ services:
     container_name: seo-crewai-cli
     volumes:
       - .:/app
+    environment:
+      - PYTHONUNBUFFERED=1
     env_file:
       - .env
     stdin_open: true

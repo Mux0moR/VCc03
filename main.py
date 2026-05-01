@@ -94,7 +94,8 @@ def run_seo_crew():
     print("## SEO Analysis Results")
     print("########################\n")
     print(result)
-    print(f"\nReports saved to: seo_crew/output/seo_report_ru_{filename_suffix}.md and seo_crew/output/seo_report_en_{filename_suffix}.md")
+    print(f"\nReports saved to: output/seo_report_ru_{filename_suffix}.md and output/seo_report_en_{filename_suffix}.md")
 
 if __name__ == "__main__":
+    # Ensure all output is flushed immediately
     run_seo_crew()
