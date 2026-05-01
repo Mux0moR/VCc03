@@ -1,32 +1,60 @@
 import streamlit as st
 import os
 import re
-from fpdf import FPDF
+import pdfkit
+import markdown2
 from crewai import Crew, Process
 from agents import SEOAgents
 from tasks import SEOTasks
 from main import sanitize_input, get_filename_from_url
 
-# Utility for PDF generation
-class PDF(FPDF):
-    def header(self):
-        self.set_font('Arial', 'B', 15)
-        self.cell(0, 10, 'SEO Analysis Report', 0, 1, 'C')
-        self.ln(10)
-
-def create_pdf(text, filename):
-    pdf = FPDF()
-    pdf.add_page()
-    # Using a core font that supports basic latin. 
-    # For full Cyrillic support in PDF, a .ttf font file would be needed.
-    pdf.set_font("Arial", size=12)
+def create_pdf(markdown_text, filename, lang="ru"):
+    # Convert Markdown to HTML
+    html_content = markdown2.markdown(markdown_text, extras=["tables", "fenced-code-blocks"])
     
-    # Simple markdown to text cleaning for PDF
-    clean_text = text.replace('#', '').replace('*', '')
+    # Define styles for the PDF
+    styles = """
+    <style>
+        body { 
+            font-family: 'DejaVu Sans', 'Arial', sans-serif; 
+            line-height: 1.6; 
+            color: #333; 
+            padding: 20px;
+        }
+        h1 { color: #007aff; border-bottom: 2px solid #007aff; padding-bottom: 10px; }
+        h2 { color: #5856d6; margin-top: 25px; }
+        h3 { color: #1d1d1f; }
+        table { border-collapse: collapse; width: 100%; margin: 20px 0; }
+        th, td { border: 1px solid #ddd; padding: 12px; text-align: left; }
+        th { background-color: #f5f5f7; }
+        code { background-color: #f0f0f0; padding: 2px 5px; border-radius: 4px; }
+    </style>
+    """
     
-    pdf.multi_cell(0, 10, clean_text.encode('latin-1', 'replace').decode('latin-1'))
-    path = f"output/{filename}.pdf"
-    pdf.output(path)
+    full_html = f"""
+    <html>
+        <head>
+            <meta charset="utf-8">
+            {styles}
+        </head>
+        <body>
+            {html_content}
+        </body>
+    </html>
+    """
+    
+    options = {
+        'encoding': "UTF-8",
+        'quiet': '',
+        'no-outline': None,
+        'margin-top': '0.75in',
+        'margin-right': '0.75in',
+        'margin-bottom': '0.75in',
+        'margin-left': '0.75in',
+    }
+    
+    path = f"output/seo_report_{lang}_{filename}.pdf"
+    pdfkit.from_string(full_html, path, options=options)
     return path
 
 st.set_page_config(page_title="SEO AI Agent", page_icon="🔍")
@@ -112,6 +140,14 @@ if st.sidebar.button("Запустить анализ"):
                 with open(ru_file, "r") as f:
                     ru_content = f.read()
                     st.markdown(ru_content)
+                    
+                    # PDF Generation
+                    if st.button("Генерировать PDF (RU)"):
+                        with st.spinner("Создание PDF..."):
+                            pdf_path = create_pdf(ru_content, filename_suffix, "ru")
+                            with open(pdf_path, "rb") as pdf_file:
+                                st.download_button("Скачать PDF (RU)", pdf_file, file_name=f"report_ru_{filename_suffix}.pdf")
+                    
                     st.download_button("Скачать Markdown (RU)", ru_content, file_name=f"report_ru_{filename_suffix}.md")
             else:
                 st.warning("Файл русского отчета не найден.")
@@ -121,6 +157,14 @@ if st.sidebar.button("Запустить анализ"):
                 with open(en_file, "r") as f:
                     en_content = f.read()
                     st.markdown(en_content)
+                    
+                    # PDF Generation
+                    if st.button("Generate PDF (EN)"):
+                        with st.spinner("Generating PDF..."):
+                            pdf_path = create_pdf(en_content, filename_suffix, "en")
+                            with open(pdf_path, "rb") as pdf_file:
+                                st.download_button("Download PDF (EN)", pdf_file, file_name=f"report_en_{filename_suffix}.pdf")
+                                
                     st.download_button("Скачать Markdown (EN)", en_content, file_name=f"report_en_{filename_suffix}.md")
             else:
                 st.warning("Файл английского отчета не найден.")

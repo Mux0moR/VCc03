@@ -4,4 +4,5 @@ langchain-openai
 python-dotenv
 tiktoken
 streamlit
-fpdf2
+pdfkit
+markdown2
