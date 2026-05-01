@@ -1,0 +1,24 @@
+services:
+  # Консольная версия (как была)
+  cli:
+    build: .
+    image: seo-crew
+    volumes:
+      - .:/app
+    env_file:
+      - .env
+    stdin_open: true
+    tty: true
+    command: python main.py
+
+  # Веб-интерфейс
+  web:
+    build: .
+    image: seo-crew
+    ports:
+      - "8501:8501"
+    volumes:
+      - .:/app
+    env_file:
+      - .env
+    command: streamlit run gui.py --server.port=8501 --server.address=0.0.0.0

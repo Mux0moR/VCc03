@@ -1,0 +1,7 @@
+crewai
+crewai-tools
+langchain-openai
+python-dotenv
+tiktoken
+streamlit
+fpdf2
