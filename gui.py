@@ -4,6 +4,10 @@ import re
 import pdfkit
 import markdown2
 import traceback
+
+# Disable crewAI telemetry
+os.environ["OTEL_SDK_DISABLED"] = "true"
+
 from crewai import Crew, Process
 from agents import SEOAgents
 from tasks import SEOTasks

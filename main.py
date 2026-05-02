@@ -1,7 +1,19 @@
 import os
 import sys
+
+# DEBUG: Print immediately on start
+print(">>> SCRIPT STARTED <<<", flush=True)
+
+# Disable crewAI telemetry
+os.environ["OTEL_SDK_DISABLED"] = "true"
+
 import re
 from dotenv import load_dotenv
+
+# Load environment variables
+load_dotenv()
+print(f">>> DEBUG: SEO_URL in env = '{os.getenv('SEO_URL')}'", flush=True)
+
 from crewai import Crew, Process
 from agents import SEOAgents
 from tasks import SEOTasks
@@ -23,21 +35,38 @@ def get_filename_from_url(url):
     return name.strip('_')
 
 def run_seo_crew():
-    print("## Welcome to the SEO Analysis Crew")
-    print('-------------------------------')
+    print("## Welcome to the SEO Analysis Crew", flush=True)
+    print('-------------------------------', flush=True)
     
-    raw_url = os.getenv("SEO_URL") or (sys.argv[1] if len(sys.argv) > 1 else input("Enter the URL you want to analyze: "))
+    # Check if URL is provided via env or args
+    env_url = os.getenv("SEO_URL")
+    arg_url = sys.argv[1] if len(sys.argv) > 1 else None
+    
+    print(f"DEBUG: env_url='{env_url}', arg_url='{arg_url}'", flush=True)
+    
+    if env_url and env_url.strip():
+        raw_url = env_url
+        print(f"Using URL from environment: {raw_url}", flush=True)
+    elif arg_url and arg_url.strip():
+        raw_url = arg_url
+        print(f"Using URL from arguments: {raw_url}", flush=True)
+    else:
+        print("Enter the URL you want to analyze: ", end='', flush=True)
+        raw_url = input()
+
     url = sanitize_input(raw_url)
     filename_suffix = get_filename_from_url(url)
 
-    print("\nHow would you like to define the niche/topic?")
-    print("1. Enter manually")
-    print("2. Determine automatically (AI analysis of the site)")
-    choice = input("Select an option (1 or 2): ")
+    print("\nHow would you like to define the niche/topic?", flush=True)
+    print("1. Enter manually", flush=True)
+    print("2. Determine automatically (AI analysis of the site)", flush=True)
+    print("Select an option (1 or 2): ", end='', flush=True)
+    choice = input()
 
     manual_topic = None
     if choice == "1":
-        raw_topic = input("Enter the main topic/niche of this site: ")
+        print("Enter the main topic/niche of this site: ", end='', flush=True)
+        raw_topic = input()
         manual_topic = sanitize_input(raw_topic)
     
     agents = SEOAgents()
